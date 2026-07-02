@@ -32,9 +32,17 @@ function RegisterContent() {
   });
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  // --- LOGIC: Ensure we're on the client ---
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   // --- LOGIC: Redirect Already Logged-In Users ---
   useEffect(() => {
+    if (!isClient) return;
+    
     if (user) {
       if (!user.emailVerified) {
         router.push("/verify-email");
@@ -42,7 +50,7 @@ function RegisterContent() {
         router.push("/realm");
       }
     }
-  }, [user, router]);
+  }, [user, router, isClient]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -129,6 +137,11 @@ function RegisterContent() {
     }
   };
 
+  // Render nothing during build/SSR to prevent Firebase initialization
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <main className="min-h-screen w-full flex items-center justify-center bg-gray-50 px-4 py-12">
       {isSubmitting && (
@@ -146,7 +159,7 @@ function RegisterContent() {
         <button 
           onClick={handleGoogleSignIn} 
           type="button"
-          className="w-full flex justify-center items-center gap-3 py-3 px-4 border border-gray-300 rounded-xl shadow-sm bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 transition-all active:scale-[0.98]"
+          className="w-full flex justify-center items-center gap-3 py-3 px-4 border border-gray-300 rounded-xl shadow-sm bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 transition-all"
         > 
           <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="h-5 w-5" />
           Sign Up With Google
